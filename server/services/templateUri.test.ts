@@ -149,6 +149,19 @@ describe('templateUriCandidates and sharedModelUriCandidates', () => {
         ]);
     });
 
+    it('retains the bare URI when a resource relationship contains an existing percent escape', () => {
+        const bare = 'https://templates.example/a%2Fb.cta';
+        const templateReference = `${TEMPLATE_RELATIONSHIP_PREFIX}${bare}`;
+        const sharedModelReference = `${SHARED_MODEL_RELATIONSHIP_PREFIX}${bare}`;
+
+        expect(templateUriCandidates(templateReference).slice(0, 2)).toEqual([templateReference, bare]);
+        expect(sharedModelUriCandidates(sharedModelReference).slice(0, 2)).toEqual([sharedModelReference, bare]);
+        expect(templateUriCandidates(`${TEMPLATE_RELATIONSHIP_PREFIX}${encodeURIComponent(bare)}`))
+            .toContain(bare);
+        expect(sharedModelUriCandidates(`${SHARED_MODEL_RELATIONSHIP_PREFIX}${encodeURIComponent(bare)}`))
+            .toContain(bare);
+    });
+
     it('expands candidates safely when a resource relationship contains a literal percent sign', () => {
         const raw = `${SHARED_MODEL_RELATIONSHIP_PREFIX}100%off`;
         expect(sharedModelUriCandidates(raw)).toEqual([

@@ -71,6 +71,10 @@ function buildUriCandidates(
         const hashIdx = reference.indexOf('#');
         if (hashIdx >= 0) {
             const prefix = reference.slice(0, hashIdx + 1);
+            const rawIdentifier = reference.slice(hashIdx + 1);
+            // An unencoded URI can itself contain percent escapes. Keep its
+            // original spelling before trying the decoded relationship.
+            if (/^[a-z][a-z\d+.-]*:/i.test(rawIdentifier)) candidates.add(rawIdentifier);
             const decoded = templateUriFromReference(reference);
             if (decoded) {
                 candidates.add(decoded);
